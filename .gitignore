@@ -1,0 +1,26 @@
+# Python / Conda environments (large, machine-specific, vendor binaries)
+.venv/
+.CondaPkg/
+
+# Build artifacts and compiled objects
+build/
+*.o
+*.so
+*.a
+*.dylib
+*.dll
+
+# Large data files
+*.fits
+*.gif
+*.mat
+*.npy
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Editor swap / backup files
+.*.swp
+*~
+.DS_Store

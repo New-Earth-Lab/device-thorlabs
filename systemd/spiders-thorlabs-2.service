@@ -1,0 +1,32 @@
+[Unit]
+Description=Thorlabs Stage Control 2
+Requires=spiders-aeronmd.service
+
+[Service]
+User=rtc
+Slice=rtc.slice
+UMask=0000
+TimeoutStartSec=300
+Type=notify
+WorkingDirectory=/opt/spiders/bin
+
+Environment=SUB_CONTROL_URI='aeron:ipc'
+Environment=SUB_CONTROL_STREAM=1803
+Environment=PUB_STATUS_URI='aeron:ipc'
+Environment=PUB_STATUS_STREAM=1804
+Environment=JULIA_PROJECT=/opt/spiders/device-thorlabs/
+Environment=JULIA_NUM_THREADS=1
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=THORLABS_DEFAULT_SERIALNO=27004841
+Environment=JULIA_CONDAPKG_OFFLINE=true
+Environment=JULIA_CONDAPKG_BACKEND=Null
+Environment=JULIA_PYTHONCALL_EXE=/usr/bin/python3.11
+ExecStart=/opt/julia/bin/julia  -e "using ThorlabsStage; ThorlabsStage.main(ARGS)"
+ExecStartPost=/opt/julia/bin/julia --startup-file=no --project=/home/rtc/.julia/dev/SpidersMessageEncoding/app/ -e "using SpidersMessageSender; SpidersMessageSender.main(ARGS);" -- --dir /dev/shm/aeron-rtc/  --stream 1803  --event Connect
+NotifyAccess=all
+AllowedCPUs=28
+CPUAffinity=28
+
+
+[Install]
+WantedBy=multi-user.target
